@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+
+.back-link-row {
+  margin-bottom: 36px;
+}
+.back-link-row a {
+  font-size: .82rem;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color .2s, gap .2s;
+}
+.back-link-row a:hover { color: var(--accent); gap: 10px; }
+
+/* ── Two-column layout ── */
+.book-detail {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+/* ── Cover column ── */
+.detail-cover-col {
+  animation: fadeUp .5s .0s ease both;
+}
+.detail-cover-stage {
+  position: relative;
+  transform: perspective(1000px) rotateY(-15deg) rotateX(2deg);
+  transition: transform .5s cubic-bezier(.25,.8,.25,1);
+  display: inline-block;
+  cursor: pointer;
+}
+.detail-cover-stage:hover {
+  transform: perspective(1000px) rotateY(-5deg) rotateX(0deg) translateY(-8px);
+}
+.detail-cover-stage img {
+  width: 230px;
+  height: 342px;
+  object-fit: cover;
+  display: block;
+  border-radius: 3px 12px 12px 3px;
+  box-shadow:
+    0 2px 0 rgba(255,255,255,0.04) inset,
+    10px 0 24px rgba(0,0,0,0.6),
+    -2px 0 8px rgba(0,0,0,0.5);
+}
+.detail-cover-fallback {
+  width: 230px;
+  height: 342px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px 12px 12px 3px;
+  background: linear-gradient(160deg, var(--surface-2) 0%, var(--surface) 100%);
+  border: 1px solid var(--border);
+  padding: 24px;
+  text-align: center;
+}
+.detail-cover-fallback .fb-letter {
+  font-size: 4rem;
+  font-weight: 900;
+  color: rgba(212,147,74,0.35);
+  font-style: italic;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+.detail-cover-fallback .fb-title {
+  font-size: .8rem;
+  font-weight: 700;
+  color: rgba(221,224,239,0.5);
+  line-height: 1.4;
+}
+.detail-cover-fallback .fb-author {
+  font-size: .7rem;
+  color: rgba(221,224,239,0.3);
+  margin-top: 8px;
+}
+.detail-spine {
+  position: absolute;
+  top: 4px; bottom: 4px;
+  left: -12px;
+  width: 12px;
+  background: linear-gradient(90deg, #0a0705 0%, #1c1008 70%, #2e1c0e 100%);
+  border-radius: 3px 0 0 3px;
+  transform: perspective(200px) rotateY(62deg);
+  transform-origin: right center;
+}
+.detail-shadow {
+  position: absolute;
+  bottom: -30px; left: 5%; right: 5%;
+  height: 40px;
+  background: rgba(0,0,0,0.5);
+  filter: blur(18px);
+  border-radius: 50%;
+}
+
+/* Stock badge under cover */
+.cover-stock {
+  margin-top: 32px;
+  text-align: center;
+}
+.in-stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--success);
+  background: var(--s-bg);
+  border: 1px solid rgba(62,207,142,0.2);
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+.in-stock-badge .dot {
+  width: 6px; height: 6px;
+  background: var(--success);
+  border-radius: 50%;
+  animation: pulse 2s ease infinite;
+}
+.out-stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--error);
+  background: var(--e-bg);
+  border: 1px solid rgba(248,113,113,0.2);
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+
+/* ── Info column ── */
+.detail-info-col {
+  animation: fadeUp .5s .08s ease both;
+}
+
+.detail-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.detail-cat {
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(212,147,74,0.12);
+  border: 1px solid rgba(212,147,74,0.22);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+.detail-isbn-chip {
+  font-size: .68rem;
+  color: var(--muted);
+  font-family: 'Courier New', monospace;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.detail-title {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.03em;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.detail-author {
+  font-size: .95rem;
+  color: var(--muted);
+  margin-bottom: 18px;
+  font-weight: 500;
+}
+.detail-author span { color: rgba(221,224,239,0.75); }
+
+.detail-stars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 28px;
+}
+.ds-star { color: var(--accent); font-size: 1rem; }
+.ds-empty { color: var(--accent); font-size: 1rem; opacity: .25; }
+.ds-score { font-size: .82rem; color: var(--muted); margin-left: 8px; }
+
+/* Price + meta row */
+.detail-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+.detail-price {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -.03em;
+}
+.detail-stock-text {
+  font-size: .8rem;
+  font-weight: 600;
+}
+.detail-stock-text.in  { color: var(--success); }
+.detail-stock-text.out { color: var(--error); }
+
+/* About section */
+.detail-about-label {
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.detail-about-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.detail-description {
+  font-size: .9rem;
+  line-height: 1.85;
+  color: rgba(221,224,239,0.72);
+  margin-bottom: 32px;
+  border-left: 3px solid rgba(212,147,74,0.35);
+  padding-left: 16px;
+}
+
+/* Add to cart */
+.add-cart-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.qty-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.qty-wrap input[type=number] {
+  width: 64px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  padding: 10px 8px;
+  font-weight: 700;
+  color: var(--text);
+  -moz-appearance: textfield;
+}
+.qty-wrap input[type=number]::-webkit-inner-spin-button,
+.qty-wrap input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+.qty-wrap input[type=number]:focus { box-shadow: none; border-color: transparent; }
+.qty-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 600;
+  transition: color .15s, background .15s;
+  font-family: inherit;
+}
+.qty-btn:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+.add-cart-btn { padding: 12px 28px; font-size: .9rem; }
+
+.oos-notice {
+  padding: 14px 18px;
+  background: var(--e-bg);
+  border: 1px solid rgba(248,113,113,0.2);
+  border-radius: var(--r);
+  font-size: .875rem;
+  color: var(--error);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 680px) {
+  .book-detail {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .detail-cover-col { display: flex; flex-direction: column; align-items: center; }
+  .detail-cover-stage { transform: none; }
+  .detail-cover-stage:hover { transform: translateY(-4px); }
+}
+
+</style>
+
+<div class="back-link-row">
+  <a href="{{ url_for('catalogue') }}">← Back to catalogue</a>
+</div>
+
+{% set isbn_c = book.isbn | replace('-', '') if book.isbn else '' %}
+
+<div class="book-detail">
+
+  {# ── Cover column ── #}
+  <div class="detail-cover-col">
+    <div class="detail-cover-stage" id="detailCoverStage">
+      <div class="detail-spine"></div>
+      {% if isbn_c %}
+      <img src="https://covers.openlibrary.org/b/isbn/{{ isbn_c }}-L.jpg"
+           alt="{{ book.title }}"
+           onerror="
+             this.style.display='none';
+             document.getElementById('detailFallback').style.display='flex';
+             document.getElementById('detailCoverStage').style.transform='none';
+           ">
+      {% endif %}
+      <div class="detail-shadow"></div>
+    </div>
+    <div class="detail-cover-fallback" id="detailFallback"
+         style="{% if isbn_c %}display:none{% endif %}">
+      <div class="fb-letter">{{ book.title[0] }}</div>
+      <div class="fb-title">{{ book.title }}</div>
+      <div class="fb-author">{{ book.author }}</div>
+    </div>
+
+    <div class="cover-stock">
+      {% if stock > 0 %}
+      <span class="in-stock-badge">
+        <span class="dot"></span>
+        {{ stock }} in stock
+      </span>
+      {% else %}
+      <span class="out-stock-badge">✕ Out of stock</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── Info column ── #}
+  <div class="detail-info-col">
+    <div class="detail-eyebrow">
+      {% if book.category %}<span class="detail-cat">{{ book.category }}</span>{% endif %}
+      {% if book.isbn %}<span class="detail-isbn-chip">{{ book.isbn }}</span>{% endif %}
+    </div>
+
+    <h1 class="detail-title">{{ book.title }}</h1>
+    <p class="detail-author">by <span>{{ book.author }}</span></p>
+
+    <div class="detail-stars">
+      <span class="ds-star">★★★★</span><span class="ds-empty">★</span>
+      <span class="ds-score">4.5 out of 5</span>
+    </div>
+
+    <div class="detail-price-row">
+      <span class="detail-price">${{ "%.2f"|format(book.price) }}</span>
+      {% if stock > 0 %}
+      <span class="detail-stock-text in">{{ stock }} copies available</span>
+      {% else %}
+      <span class="detail-stock-text out">Currently unavailable</span>
+      {% endif %}
+    </div>
+
+    {% if book.description %}
+    <div class="detail-about-label">About this book</div>
+    <p class="detail-description">{{ book.description }}</p>
+    {% endif %}
+
+    {% if stock > 0 %}
+    <form method="post" action="{{ url_for('cart_add') }}">
+      <input type="hidden" name="book_id" value="{{ book.id }}">
+      <div class="add-cart-row">
+        <div class="qty-wrap">
+          <button type="button" class="qty-btn" onclick="adjustQty(-1)">−</button>
+          <input type="number" name="quantity" id="qtyInput" value="1" min="1" max="{{ stock }}">
+          <button type="button" class="qty-btn" onclick="adjustQty(1)">+</button>
+        </div>
+        <button class="btn btn-primary add-cart-btn">Add to Cart</button>
+      </div>
+    </form>
+    {% else %}
+    <div class="oos-notice">
+      ✕ &nbsp;This book is currently out of stock. Check back soon.
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+function adjustQty(delta) {
+  const input = document.getElementById('qtyInput');
+  const max   = parseInt(input.max) || 99;
+  const min   = parseInt(input.min) || 1;
+  const next  = Math.min(max, Math.max(min, parseInt(input.value || 1) + delta));
+  input.value = next;
+}
+</script>
+
+{% endblock %}

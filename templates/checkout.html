@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .checkout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 640px) {
+    .checkout-grid { grid-template-columns: 1fr; }
+  }
+
+  .checkout-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 24px;
+  }
+  .section-title {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Summary items */
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .875rem;
+  }
+  .summary-item:last-of-type { border-bottom: none; }
+  .summary-item-title { color: var(--text); font-weight: 500; }
+  .summary-item-qty  { color: var(--muted); font-size: .78rem; }
+  .summary-item-price { color: var(--text); font-weight: 600; }
+
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    margin-top: 4px;
+    border-top: 1px solid var(--border);
+  }
+  .summary-total-label {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .summary-total-amount {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* Payment icons row */
+  .payment-methods {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .pay-opt {
+    flex: 1;
+    min-width: 80px;
+    padding: 10px 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: .78rem;
+    color: var(--muted);
+    transition: border-color .2s, color .2s, background .2s;
+    user-select: none;
+  }
+  .pay-opt.selected {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  .place-order-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 13px;
+    font-size: .9rem;
+    margin-top: 8px;
+  }
+</style>
+
+<h1 style="margin-bottom:28px">Checkout</h1>
+
+<div class="checkout-grid">
+
+  <div class="checkout-section">
+    <div class="section-title">Order Summary</div>
+    {% for book, qty, subtotal in items %}
+    <div class="summary-item">
+      <div>
+        <div class="summary-item-title">{{ book.title }}</div>
+        <div class="summary-item-qty">{{ book.author }} · qty {{ qty }}</div>
+      </div>
+      <div class="summary-item-price">${{ "%.2f"|format(subtotal) }}</div>
+    </div>
+    {% endfor %}
+    <div class="summary-total">
+      <span class="summary-total-label">Total</span>
+      <span class="summary-total-amount">${{ "%.2f"|format(total) }}</span>
+    </div>
+  </div>
+
+  <div class="checkout-section">
+    <div class="section-title">Payment Details</div>
+    <form method="post">
+      <div class="form-group">
+        <label>Delivery Address</label>
+        <input type="text" name="address" value="{{ default_address }}" required placeholder="Enter delivery address">
+      </div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select name="payment_type">
+          <option value="card">Credit / Debit Card</option>
+          <option value="paypal">PayPal</option>
+          <option value="bank">Bank Transfer</option>
+        </select>
+      </div>
+      <button class="btn btn-primary place-order-btn">Place Order</button>
+    </form>
+  </div>
+
+</div>
+
+{% endblock %}

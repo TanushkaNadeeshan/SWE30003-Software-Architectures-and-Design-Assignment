@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .form-card {
+    max-width: 520px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 32px;
+  }
+  .form-card::before {
+    content: '';
+    display: block;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: -32px -32px 28px;
+    border-radius: var(--r) var(--r) 0 0;
+  }
+  .form-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; letter-spacing: -.015em; }
+  .form-subtitle { font-size: .8rem; color: var(--muted); margin-bottom: 24px; }
+  .form-row { display: flex; gap: 14px; }
+  .form-row .form-group { flex: 1; }
+  .form-actions { display: flex; gap: 10px; margin-top: 6px; }
+
+  .stock-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--success);
+    background: var(--s-bg);
+    border: 1px solid rgba(62,207,142,0.2);
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+</style>
+
+<div class="back-link">
+  <a href="{{ url_for('admin_books') }}">← Back to books</a>
+</div>
+
+<div class="form-card">
+  <div class="form-title">Edit Book</div>
+  <div class="form-subtitle">
+    Current stock: <span class="stock-chip">{{ stock }} copies</span>
+  </div>
+
+  <form method="post">
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" name="title" value="{{ book.title }}" required>
+    </div>
+    <div class="form-group">
+      <label>Author</label>
+      <input type="text" name="author" value="{{ book.author }}" required>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Price ($)</label>
+        <input type="number" name="price" step="0.01" min="0.01" value="{{ book.price }}" required>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <input type="text" name="category" value="{{ book.category }}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ISBN</label>
+      <input type="text" name="isbn" value="{{ book.isbn }}">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea name="description">{{ book.description }}</textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary">Save Changes</button>
+      <a href="{{ url_for('admin_books') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

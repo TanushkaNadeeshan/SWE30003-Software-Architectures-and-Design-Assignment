@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .admin-header h1 { margin-bottom: 0; }
+
+  .admin-table-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+  .admin-table-wrap table { border: none; border-radius: 0; }
+
+  .book-title-cell { font-weight: 600; font-size: .88rem; }
+  .book-author-cell { font-size: .8rem; color: var(--muted); }
+
+  .stock-input-form { display: flex; gap: 6px; align-items: center; }
+  .stock-input-form input[type=number] { width: 70px; text-align: center; padding: 6px 8px; }
+
+  .action-cell { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+</style>
+
+<div class="admin-header">
+  <h1>All Books</h1>
+  <a href="{{ url_for('admin_add_book') }}" class="btn btn-primary btn-sm">+ Add Book</a>
+</div>
+
+<div class="admin-table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Title / Author</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Status</th>
+        <th>Update Stock</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book, stock in books %}
+      <tr>
+        <td class="text-muted" style="font-size:.78rem">{{ book.id }}</td>
+        <td>
+          <div class="book-title-cell">{{ book.title }}</div>
+          <div class="book-author-cell">{{ book.author }}</div>
+        </td>
+        <td style="font-weight:600">${{ "%.2f"|format(book.price) }}</td>
+        <td>{{ stock }}</td>
+        <td>
+          <span class="badge badge-{{ 'active' if book.is_active else 'inactive' }}">
+            {{ 'Active' if book.is_active else 'Inactive' }}
+          </span>
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('admin_update_stock', book_id=book.id) }}" class="stock-input-form">
+            <input type="number" name="quantity" value="{{ stock }}" min="0">
+            <button class="btn btn-secondary btn-sm">Set</button>
+          </form>
+        </td>
+        <td>
+          <div class="action-cell">
+            <a href="{{ url_for('admin_edit_book', book_id=book.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+            {% if book.is_active %}
+            <form method="post" action="{{ url_for('admin_deactivate_book', book_id=book.id) }}"
+                  onsubmit="return confirm('Deactivate \'{{ book.title }}\'?')">
+              <button class="btn btn-danger btn-sm">Deactivate</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

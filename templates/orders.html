@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .orders-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .orders-header h1 { margin-bottom: 0; }
+
+  .order-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    margin-bottom: 18px;
+    overflow: hidden;
+    transition: box-shadow .25s;
+    animation: fadeUp .4s ease both;
+  }
+  .order-card:nth-child(1) { animation-delay: .00s; }
+  .order-card:nth-child(2) { animation-delay: .06s; }
+  .order-card:nth-child(3) { animation-delay: .12s; }
+  .order-card:nth-child(4) { animation-delay: .18s; }
+  .order-card:nth-child(5) { animation-delay: .24s; }
+  .order-card:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.45); }
+
+  .order-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .order-id {
+    font-size: .83rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--text);
+  }
+  .order-id span {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: .78rem;
+    margin-left: 4px;
+  }
+  .order-meta {
+    font-size: .78rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  .order-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+  .status-paid, .status-dispatched, .status-delivered {
+    background: var(--s-bg);
+    color: var(--success);
+    border: 1px solid rgba(62,207,142,0.2);
+  }
+  .status-pending, .status-cancelled, .status-failed {
+    background: var(--e-bg);
+    color: var(--error);
+    border: 1px solid rgba(248,113,113,0.2);
+  }
+  .status-other {
+    background: rgba(110,168,254,0.1);
+    color: var(--blue);
+    border: 1px solid rgba(110,168,254,0.2);
+  }
+
+  .order-items { padding: 0 20px; }
+  .order-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+  }
+  .order-line:last-of-type { border-bottom: none; }
+  .order-book-name { font-size: .88rem; font-weight: 500; }
+  .order-book-detail { font-size: .76rem; color: var(--muted); margin-top: 2px; }
+  .order-line-price { font-size: .88rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+  .order-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+  }
+  .order-total-label {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .order-total-amt {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .empty-orders {
+    text-align: center;
+    padding: 70px 20px;
+    color: var(--muted);
+  }
+  .empty-orders .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-orders p { font-size: .9rem; }
+  .empty-orders a { color: var(--accent); }
+</style>
+
+<div class="orders-header">
+  <h1>My Orders</h1>
+</div>
+
+{% if not orders %}
+  <div class="empty-orders">
+    <div class="empty-icon">📦</div>
+    <p>No orders yet. <a href="{{ url_for('catalogue') }}">Start shopping</a></p>
+  </div>
+{% else %}
+  {% for order in orders %}
+  {% set is_active = order.status in ('paid', 'dispatched', 'delivered') %}
+  <div class="order-card">
+    <div class="order-head">
+      <div class="order-id">
+        Order #{{ order.id }}
+      </div>
+      <span class="order-status {{ 'status-' ~ order.status if order.status in ('paid','dispatched','delivered','pending','cancelled','failed') else 'status-other' }}">
+        {{ order.status }}
+      </span>
+      <div class="order-meta">{{ order.created_at }}</div>
+    </div>
+
+    <div class="order-items">
+      {% for item in order.items %}
+      <div class="order-line">
+        <div>
+          <div class="order-book-name">{{ item.title }}</div>
+          <div class="order-book-detail">qty {{ item.quantity }} · ${{ "%.2f"|format(item.unit_price) }} each</div>
+        </div>
+        <div class="order-line-price">${{ "%.2f"|format(item.subtotal()) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="order-foot">
+      <span class="order-total-label">Order Total</span>
+      <span class="order-total-amt">${{ "%.2f"|format(order.total) }}</span>
+    </div>
+  </div>
+  {% endfor %}
+{% endif %}
+
+{% endblock %}
